@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+weber_check/spectralbars
+weber_check/src/*.o
+weber_check/src/*.mod
+weber_check/*.tar.gz

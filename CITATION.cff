@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper and this repository."
+title: "Free bars as fully nonlinear travelling waves: code and data"
+authors:
+  - family-names: Adami
+    given-names: Luca
+    orcid: "https://orcid.org/0000-0003-2645-8725"
+    affiliation: "University of Trento"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Slowdown without elongation: fully nonlinear migration and wavelength selection of free bars in straight channels"
+  authors:
+    - family-names: Adami
+      given-names: Luca
+  journal: "Journal of Fluid Mechanics"
+  status: submitted

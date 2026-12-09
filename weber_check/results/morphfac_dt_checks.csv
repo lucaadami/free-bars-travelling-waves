@@ -1,0 +1,7 @@
+check,case,parameter,value,quantity,ratio_to_reference
+morphological_factor,theta0=0.20 beta=14 single wavelength,MORPHFAC,5,celerity,0.94476
+morphological_factor,theta0=0.20 beta=14 single wavelength,MORPHFAC,5,bed relief,1.0920
+morphological_factor,theta0=0.20 beta=14 single wavelength,MORPHFAC,10,celerity,0.88268
+morphological_factor,theta0=0.20 beta=14 single wavelength,MORPHFAC,10,bed relief,1.2299
+time_step,theta0=0.20 beta=14 single wavelength,dt,0.0025 vs 0.005,|E_11| at t=1000,1.0000019
+time_step,theta0=0.20 beta=18 kf=0.053 long domain,dt,0.005 vs 0.003,max mode amplitude at t=500,1.000005

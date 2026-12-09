@@ -1,0 +1,17 @@
+% input
+% physical
+0.2
+0.03
+13.0
+0.053
+0.4
+% numerical
+512
+16
+0.005
+% perturbation
+0.0001
+1
+% output
+150000.0
+250.0

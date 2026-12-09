@@ -1,0 +1,15 @@
+% filenames
+.
+% files
+res.bin
+res.txt
+res_interm.txt
+res_interm_t.txt
+% post
+res_map_u.txt
+res_map_v.txt
+res_map_d.txt
+res_map_e.txt
+res_evol.txt
+7
+1
