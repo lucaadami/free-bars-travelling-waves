@@ -6,6 +6,14 @@ authors:
     given-names: Luca
     orcid: "https://orcid.org/0000-0003-2645-8725"
     affiliation: "University of Trento"
+version: 1.0.0
+date-released: 2026-12-14
+doi: 10.5281/zenodo.25212538
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25212538
+    description: "Zenodo archive of release v1.0.0"
+repository-code: "https://github.com/lucaadami/free-bars-travelling-waves"
 license: MIT
 preferred-citation:
   type: article
@@ -13,5 +21,6 @@ preferred-citation:
   authors:
     - family-names: Adami
       given-names: Luca
+      orcid: "https://orcid.org/0000-0003-2645-8725"
   journal: "Journal of Fluid Mechanics"
   status: submitted
