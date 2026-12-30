@@ -1,5 +1,5 @@
-"""Short-wave Floquet-Bloch boundary k+(A) at several theta0 (zeros of D_phi, N=16, M=12), to test the
-selection rule against the Weber et al. (2026) states.  Usage: python band_theta.py theta0 beta_target"""
+"""Short-wave Floquet-Bloch boundary k+(A) at several theta0 (zeros of D_phi, N=16, M=12), at the
+states of Weber et al. (2026).  Usage: python band_theta.py theta0 beta_target"""
 import sys, time, numpy as np, pandas as pd, jax
 jax.config.update("jax_enable_x64", True); sys.path.insert(0, '.')
 import freebars.core as fc, freebars.dealiased as fda, freebars.diag as fd, freebars.tools as ft, freebars.linear as fl

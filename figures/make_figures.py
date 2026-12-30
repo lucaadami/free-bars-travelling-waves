@@ -49,7 +49,7 @@ vm=max(np.abs(f).max() for f in fields)
 fig,axs=plt.subplots(2,2,figsize=(W92,0.66*W92),sharex=True,sharey=True)
 for ax,(l,Av,_),f in zip(axs.flat,sols,fields):
     im=ax.pcolormesh(Xf/(2*np.pi),yf,f,cmap='RdBu_r',vmin=-vm,vmax=vm,shading='gouraud',rasterized=True)
-    ax.contour(Xf/(2*np.pi),yf,f,levels=np.linspace(-1.5,1.5,13),colors='k',linewidths=0.3)
+    ax.contour(Xf/(2*np.pi),yf,f,levels=np.linspace(-1.5,1.5,13),colors='k',linewidths=0.5)
     ax.set_title(r'(%s) $A=%s$'%(l,('%.2f'%Av) if l!='d' else r'%.3f\;(N=16\ \mathrm{endpoint})'%Av),loc='left',fontsize=8)
     ax.minorticks_off(); ax.set_xticks([0.25,0.5,0.75]); ax.set_yticks([-0.5,0,0.5])
 for ax in axs[1]: ax.set_xlabel(r'$X/2\pi$')
@@ -71,15 +71,28 @@ fig,ax=new(W78,0.62)
 ax.plot(br.A,br.c/cc,'k-',label='fully nonlinear')
 ax.plot(Ad,1+chi2*Ad**2/cc,'k--',label=r'Lyapunov–Schmidt $O(A^2)$')
 ax.plot(Ad,1+(chi2*Ad**2+chi4*Ad**4)/cc,'k:',lw=1.3,label=r'Lyapunov–Schmidt $O(A^4)$')
+import freebars.linear as fl
+clin_br=np.array([-np.imag(fl.sigma(P,kc,b))/kc for b in br.beta])
+ax.plot(br.A,clin_br/cc,'k-.',lw=0.9,label=r'linear, same $k_c$ and $\beta(A)$')
 ax.plot(ep.A_NT,ep.c/cc,'ks',ms=4,label='partial-transport endpoint')
 ax.set_xlim(0,0.58); ax.set_xlabel('$A$'); ax.set_ylabel(r'$c/c_c$'); ax.legend(loc='lower left')
 figs['fig04_nonlinear_celerity_certified.pdf']=(fig,W78)
 
 # 6 celerity budget
 fig,ax=new(W78,0.62)
+def _lin_xy(k,b):
+    Pp=np.pi/2; G=fc.Gdrag(P); ex=P.th0-P.thc0+P.mu*P.S0; Phi0=8*ex**1.5; Phim=1.5/ex; r1=P.r/np.sqrt(P.th0)
+    a=Phim*P.th0*Phi0*P.q0; cV=-Pp*Phi0*P.q0*(1-r1*P.S0); f=1/P.Fr2; x=P.C0*b
+    M=np.array([[1j*k+2*x,0,1j*k*f+x*(G-1)],[0,1j*k+x,Pp*f],[1j*k,-Pp,1j*k]],complex)
+    u,v,d=np.linalg.solve(M,-np.array([1j*k*f,Pp*f,0],complex))
+    sx=-(P.mu*Phim*Phi0*P.q0*k**2)/b-1j*a*k*(2*u+G*d); sy=-(Phi0*P.q0*r1*Pp**2)/b-cV*v
+    return -sx.imag/k,-sy.imag/k
+lxy=np.array([_lin_xy(kc,b) for b in br.beta])
 ax.plot(br.A,br.c*1e3,'k-',label='$c$'); ax.plot(br.A,br.cx*1e3,'k--',label='$c_x$'); ax.plot(br.A,br.cy*1e3,'k:',lw=1.3,label='$c_y$')
-ax.set_xlim(0,0.57); ax.set_ylim(2.5,8.6); ax.set_xlabel('$A$'); ax.set_ylabel(r'celerity $\times 10^{3}$')
-ax.legend(loc='center left',bbox_to_anchor=(0.0,0.62))
+ax.plot(br.A,lxy[:,0]*1e3,'--',color='0.55',lw=0.9,label=r'$c_x$, linear at $(k_c,\beta(A))$')
+ax.plot(br.A,lxy[:,1]*1e3,':',color='0.55',lw=1.2,label=r'$c_y$, linear at $(k_c,\beta(A))$')
+ax.set_xlim(0,0.57); ax.set_ylim(1.0,10.6); ax.set_xlabel('$A$'); ax.set_ylabel(r'celerity $\times 10^{3}$')
+ax.legend(loc='upper center',ncol=2,columnspacing=1.2)
 figs['fig06_celerity_budget_certified_smooth.pdf']=(fig,W78)
 
 # 7-8 Bloch boundaries
@@ -175,17 +188,55 @@ a=axs[1]; lim=[0.5,1.25]; a.plot(lim,lim,color='0.6',lw=0.6)
 a.plot(d.Amax_Weber[~near],d.Amax_TW[~near],'ko',ms=3.5); a.plot(d.Amax_Weber[near],d.Amax_TW[near],'o',mfc='white',mec='k',ms=3.5)
 a.set_xlim(*lim); a.set_ylim(*lim); a.set_xlabel(r'$A_{\max}$, Weber et al.'); a.set_ylabel(r'$E_{\max}-E_{\min}$, travelling wave')
 a.set_title('(b)',loc='left',fontsize=9,pad=3)
-a=axs[2]; x=np.arange(len(d)); w=0.26
-for j,(col,lab,fc_) in enumerate([('dc_NL',r'$\Delta c_{\mathrm{NL}}$','0.15'),('dc_wave',r'$\Delta c_{\mathrm{wave}}$','0.6'),('dc_int',r'$\Delta c_{\mathrm{int}}$','white')]):
-    a.bar(x+(j-1)*w,100*d[col]/d.c_c,w,color=fc_,edgecolor='k',lw=0.5,label=lab)
-a.plot(x,100*d.dc_total/d.c_c,'k_',ms=10,mew=1.4,label='total')
-a.axhline(0,color='0.5',lw=0.5); a.set_ylabel(r'$\Delta c/c_c$ (%)')
+a=axs[2]; x=np.arange(len(d)); w=0.34
+fb=pd.read_csv('data/fixed_beta_decomposition.csv'); fb=fb[fb.source=='TW']
+fb=d[['theta0','beta']].merge(fb,on=['theta0','beta'],how='left')
+for j,(col,lab,fc_) in enumerate([('elong_pct',r'$\Delta c_{\mathrm{el}}$','0.25'),('nonlinear_pct',r'$\Delta c_{\mathrm{NL}}$','white')]):
+    a.bar(x+(j-0.5)*w,fb[col],w,color=fc_,edgecolor='k',lw=0.5,label=lab)
+a.plot(x,fb.total_pct,'k_',ms=12,mew=1.4,label='total')
+a.axhline(0,color='0.5',lw=0.5); a.set_ylabel(r'$\Delta c/c_{\mathrm{lin}}(k_{\max},\beta)$ (%)')
 a.set_xticks(x); a.set_xticklabels([f'{t:g}\n{b:g}' for t,b in zip(d.theta0,d.beta)],fontsize=7.5); a.minorticks_off(); a.tick_params(axis='x',length=0)
 a.annotate(r'$\theta_0$'+'\n'+r'$\beta$',xy=(0,0),xycoords='axes fraction',xytext=(-4,-3),textcoords='offset points',ha='right',va='top',fontsize=7.5)
-a.set_ylim(-14.5,12.5); a.legend(loc='upper left',ncol=2,handlelength=1.0,columnspacing=0.8,handletextpad=0.3,labelspacing=0.25,borderaxespad=0.3,fontsize=7)
+a.set_ylim(-17,8); a.legend(loc='upper center',ncol=3,handlelength=1.0,columnspacing=0.8,handletextpad=0.3,labelspacing=0.25,borderaxespad=0.3,fontsize=7)
 a.set_title('(c)',loc='left',fontsize=9,pad=3)
 fig.tight_layout(w_pad=1.5,h_pad=1.0)
 figs['fig10_weber_comparison.pdf']=(fig,0.98*TW)
+
+# ---- figure 9: linear Shields-stress response T_theta(k) at theta0 = 0.2, beta = 14 (data from scripts/linear_split.py)
+from matplotlib.lines import Line2D
+st=pd.read_csv('data/shields_transfer_b14.csv'); st=st[(st.k>=0.25)&(st.k<=0.50)]
+fig,axs=plt.subplots(1,3,figsize=(0.98*TW,0.31*TW),constrained_layout=True)
+yl=[r'$|\mathcal{T}_\theta|$',r'$\varphi_\theta$ (deg)',r'$\Re\,\mathcal{T}_\theta=|\mathcal{T}_\theta|\cos\varphi_\theta$']
+mk=[(0.371,'-'),(0.386,'--'),(0.42085,':')]
+for ax,y,l,lab in zip(axs,[st.absT,st.phi_deg,st.ReT],yl,'abc'):
+    ax.plot(st.k,y,'k-',lw=1.1)
+    for kk,ls in mk: ax.axvline(kk,color='0.45',lw=0.7,ls=ls)
+    ax.set_xlim(0.25,0.50); ax.set_xlabel('$k$'); ax.set_ylabel(l); ax.set_title(f'({lab})',loc='left',fontsize=9)
+axs[1].legend([Line2D([],[],color='0.45',lw=0.7,ls=ls) for _,ls in mk],[r'$k_{\rm dom}$',r'$k_+$',r'$k_{\max}$'],
+              loc='lower left',handlelength=1.3,handletextpad=0.4,borderaxespad=0.3)
+figs['fig15_shields_phase_b14.pdf']=(fig,0.98*TW)
+
+# ---- figure 11: growth and decay of sidebands in long-domain runs of the published code (data from stability_check/)
+def _modes(run):
+    d=pd.read_csv(f'stability_check/runs/{run}/modes_m1.txt.gz',sep=r'\s+',header=None,names=['t','n','re','im']).drop_duplicates(['t','n'])
+    d['a']=np.hypot(d.re,d.im); return d.pivot(index='t',columns='n',values='a').dropna()
+sr=pd.read_csv('stability_check/sideband_rates.csv')
+fig,axs=plt.subplots(1,3,figsize=(0.98*TW,0.36*TW),constrained_layout=True)
+for ax,run,N,sty,tm,yl,lab in ((axs[0],'C3_s1',10,((10,'-'),(8,'--'),(12,':')),7,(2e-4,0.2),'a'),(axs[1],'C3_s73',8,((8,'-'),(7,'--'),(9,':')),10,(2e-4,0.2),'b')):
+    a=_modes(run); r=sr[(sr.run==run)&(sr.N==N)].iloc[0]; T=a.index.values
+    for n,ls in sty: ax.semilogy(T/1e4,a[n],'k'+ls,lw=1.0 if ls!=':' else 1.2,label=f'$n={n}$')
+    m=N-int(r.j); t=np.array([r.t0,r.t1]); y0=np.exp(np.mean(np.log(a[m].loc[r.t0:r.t1])))
+    ax.semilogy(t/1e4,y0*np.exp(r.rate_pred*(t-t.mean())),'-',color='0.6',lw=3.2,zorder=0,label='predicted')
+    ax.set_xlim(0,tm); ax.set_ylim(*yl); ax.set_xlabel(r'$10^{-4}t$'); ax.set_title(f'({lab})',loc='left',fontsize=9)
+    ax.legend(loc='lower right',handlelength=1.7,fontsize=7,labelspacing=0.2,handletextpad=0.4,borderaxespad=0.3)
+axs[0].set_ylabel('modal amplitude')
+ax=axs[2]; ax.plot([-6,7],[-6,7],'-',color='0.6',lw=0.7); ax.axhline(0,color='0.6',lw=0.5,ls=':'); ax.axvline(0,color='0.6',lw=0.5,ls=':')
+for st_,mfc,l in ((True,'k','stable'),(False,'white','unstable')):
+    g=sr[(sr.rate_pred<0)==st_]; lo=np.minimum(g.rate_lo,g.rate); hi=np.maximum(g.rate_hi,g.rate)
+    ax.errorbar(g.rate_pred*1e5,g.rate*1e5,yerr=[(g.rate-lo)*1e5,(hi-g.rate)*1e5],fmt='o',ms=3.6,mfc=mfc,mec='k',ecolor='k',elinewidth=0.6,capsize=0,label=l)
+ax.set_xlim(-5.5,7); ax.set_ylim(-5.5,7); ax.set_xlabel(r'$10^5\sigma_{\rm pred}$'); ax.set_ylabel(r'$10^5\sigma_{\rm obs}$'); ax.set_title('(c)',loc='left',fontsize=9)
+ax.legend(loc='upper left',handletextpad=0.1,borderaxespad=0.3,fontsize=7)
+figs['fig16_sideband_rates.pdf']=(fig,0.98*TW)
 
 if __name__=='__main__' or True:
     for name,(fig,w) in figs.items():

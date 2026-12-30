@@ -1,6 +1,6 @@
 # Runs of the SpectralBars code of Weber et al. (2026)
 
-This folder reproduces §7.5 and table 6 of the paper. It runs the published Fortran code of Weber et al.
+Series A of this folder reproduces §7.5 and table 6 of the paper; series B is kept from release v1.0 and is not used in the paper. It runs the published Fortran code of Weber et al.
 (Zenodo, doi:10.5281/zenodo.18935289; MIT licence, see `src/LICENSE_SpectralBars.txt`) for the eight fully
 developed states of their table 3, in two series:
 
@@ -9,7 +9,7 @@ developed states of their table 3, in two series:
   compared with the travelling waves of the paper. N_x = 64, N_y = 16, Δt = 0.005.
 - **B, long domains** (`cases/B/`, 9 cases). The fundamental wavenumber is k_f = 0.053 (L = 8L_c with k_c = 0.424),
   or 0.049 at θ₀ = 0.10. The case β = 18 is run with both values. The run starts from a random perturbation of
-  amplitude 10⁻⁴, and the selected mode is compared with the rule of §7.4. N_x = 512, N_y = 16.
+  amplitude 10⁻⁴. N_x = 512, N_y = 16.
 
 ## Time step in series B
 
@@ -61,4 +61,3 @@ in Weber et al. (2026) (§7.1 of the paper).
 - `morphfac_dt_checks.csv`: sensitivity of the single-wavelength state at (θ₀, β) = (0.2, 14) to the morphological
   factor and to Δt, and Δt check of the long-domain run.
 
-`plot_weber_modes.py` draws figure 10 of the paper from `results/`.

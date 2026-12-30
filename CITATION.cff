@@ -6,9 +6,9 @@ authors:
     given-names: Luca
     orcid: "https://orcid.org/0000-0003-2645-8725"
     affiliation: "University of Trento"
-version: 1.0.0
-date-released: 2026-12-14
-doi: 10.5281/zenodo.25212538
+version: 1.1.0
+doi: 10.5281/zenodo.25793021
+date-released: 2026-12-30
 identifiers:
   - type: doi
     value: 10.5281/zenodo.25212538
@@ -17,7 +17,7 @@ repository-code: "https://github.com/lucaadami/free-bars-travelling-waves"
 license: MIT
 preferred-citation:
   type: article
-  title: "Slowdown without elongation: fully nonlinear migration and wavelength selection of free bars in straight channels"
+  title: "Migration and wavelength stability of finite-amplitude free bars in straight channels"
   authors:
     - family-names: Adami
       given-names: Luca
